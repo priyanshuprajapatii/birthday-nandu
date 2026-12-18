@@ -62,7 +62,7 @@ const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
 
 /* ---------- invisible guides: stem, leaves, sepals, petals, spiral centre ---------- */
 const lc=(st,t)=>{t=cl(t,0,1);for(let i=1;i<st.length;i++)if(t<=st[i][0]){const[a,c0]=st[i-1],[b,c1]=st[i];return new THREE.Color(c0).lerp(new THREE.Color(c1),(t-a)/(b-a))}return new THREE.Color(st[st.length-1][1])};
-const PAL={petal:[[0,'#2a0a3d'],[.25,'#7b1456'],[.5,'#d6246e'],[.72,'#ff6a3d'],[.9,'#ffb347'],[1,'#ffe2a8']],inner:[[0,'#3a0b4a'],[.5,'#b3135f'],[1,'#ff7a59']],centre:[[0,'#fff1b8'],[.5,'#ffc247'],[1,'#ff5a36']],stem:[[0,'#0a3a2a'],[.5,'#17803f'],[1,'#7be495']],leaf:[[0,'#0f4a2c'],[.5,'#2f9a55'],[1,'#b5ecb0']],sepal:[[0,'#164a31'],[1,'#86c196']]};
+const PAL={petal:[[0,'#2a0a3d'],[.25,'#7b1456'],[.5,'#d6246e'],[.72,'#ff6a3d'],[.9,'#ffb347'],[1,'#ffe2a8']],inner:[[0,'#3a0b4a'],[.5,'#b3135f'],[1,'#ff7a59']],centre:[[0,'#fff1b8'],[.5,'#ffc247'],[1,'#ff5a36']],stem:[[0,'#0a3a2a'],[.5,'#17803f'],[1,'#7be495']],leaf:[[0,'#1f6b3d'],[.5,'#4cc275'],[1,'#d2f8c8']],sepal:[[0,'#164a31'],[1,'#86c196']]};
 const small=Math.min(innerWidth,innerHeight)<700,DEN=small?.62:1;
 const P0=V(0,0,0),P1=V(.75,2.2,-.4),P2=V(-.6,4.25,.4),P3=V(.05,6,.12),curve=new THREE.CubicBezierCurve3(P0,P1,P2,P3);
 let bag=[];const pick=m=>{if(bag.length<24){const b=ents.slice();for(let i=b.length-1;i>0;i--){const j=rnd()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}bag.push(...b)}for(let i=0;i<24;i++)if(bag[i].aspect<=m)return bag.splice(i,1)[0];return null};
@@ -94,12 +94,12 @@ function drawPetal(P,comp,pal,k,dBase,openD,tone0=.06){const S=guide(P),hinge=S(
   const S=(t,a,po)=>{t=cl(t,0,1);const Tn=curve.getTangent(t),n=Tn.clone().cross(V(0,0,1)).normalize(),b=Tn.clone().cross(n),an=a+L.tw*Math.PI*2*t,r=sr(t)*L.r;return curve.getPoint(t).addScaledVector(n,Math.cos(an)*r).addScaledVector(b,Math.sin(an)*r)};
   row(S,a0,.004,.995,()=>.1,w=>{const c=lc(PAL.stem,w.uc+(rnd()-.5)*.18).multiplyScalar(L.c);Object.assign(w,{comp:0,color:c,delay:w.uc,hinge:w.ps[1].P.clone(),sway:cl(w.ps[1].P.y/6,0,1.3)})})}}
 // leaves
-[{t:.24,az:205,L:2.3,W:.62},{t:.43,az:28,L:2,W:.55},{t:.62,az:118,L:1.45,W:.42}].forEach((lf,li)=>{
+[{t:.24,az:205,L:2.4,W:.8},{t:.43,az:28,L:2.1,W:.72},{t:.62,az:118,L:1.6,W:.56}].forEach((lf,li)=>{
  const base=curve.getPoint(lf.t);const th=lf.az*D2R;
  const P={th,r0:.09,L:lf.L,W:lf.W,lift:0,phi:[8,74],bend:[0,42],cup:[.35,.55],shape:leafShape,base};
- const S=guide(P),hinge=S(0,0,1),K=Math.round(cl(2*lf.W/(.07/Math.sqrt(DEN)),6,26));
+ const S=guide(P),hinge=S(0,0,1),K=Math.round(cl(2*lf.W/(.15/Math.sqrt(DEN)),4,12));
  for(let j=0;j<K;j++){const v0=-1+(j+.5)*2/K;if(Math.abs(v0)>.98)continue;
-  row(S,v0,.03,.97,u=>Math.min(.12,Math.max(.012,2*lf.W*leafShape(u)/K*1.4)),w=>{const c=lc(PAL.leaf,.38+.5*Math.abs(v0)+(rnd()-.5)*.1);
+  row(S,v0,.03,.97,u=>Math.min(.18,Math.max(.012,2*lf.W*leafShape(u)/K*.9)),w=>{const c=lc(PAL.leaf,.6+.35*Math.abs(v0)+(rnd()-.5)*.08);
    Object.assign(w,{comp:1,color:c,hinge,delay:cl(li*.14+w.uc*.5+rnd()*.08,0,1),open:li*.1,sway:cl(hinge.y/6,0,1.3)})})}});
 // sepals + 72 -> 60 petals (golden angle)
 for(let i=0;i<5;i++)drawPetal({th:i/5*Math.PI*2+.3,r0:.34,L:1.05+rnd()*.2,W:.3,lift:-.12,shape:leafShape,phi:[12,118],bend:[-14,26],cup:[.6,.3],base:P3},3,PAL.sepal,.5,.16+rnd()*.06,rnd()*.04,.2);
