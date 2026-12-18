@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Happy Birthday Nandani</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Noto+Serif+Devanagari:wght@600&family=Noto+Sans+Bengali:wght@600&family=Noto+Sans+Tamil:wght@600&family=Noto+Sans+Telugu:wght@600&family=Noto+Sans+Gujarati:wght@600&family=Noto+Sans+Kannada:wght@600&family=Noto+Sans+Malayalam:wght@600&family=Noto+Sans+Gurmukhi:wght@600&family=Noto+Sans+Oriya:wght@600&family=Noto+Naskh+Arabic:wght@600&family=Noto+Nastaliq+Urdu:wght@600&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#070306;overflow:hidden;font-family:system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+#ttl{position:fixed;left:0;right:0;bottom:calc(8% + env(safe-area-inset-bottom));text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity 2.5s;text-shadow:0 0 18px #ff5a36,0 0 40px #d6246e}
+#ttl.on{opacity:1}#ttl small{display:block;letter-spacing:.35em;font-size:3.2vmin;color:#ffc247;text-transform:uppercase}
+#ttl b{display:block;font-size:11vmin;line-height:1.05;font-weight:700}#ttl i{font-size:3.2vmin;opacity:.8}
+#feed{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));font:600 12px/1.3 ui-monospace,monospace;color:#fff;pointer-events:none}
+#feed div{background:rgba(0,0,0,.55);border-left:3px solid #ff7a1a;padding:5px 9px;margin-bottom:5px;animation:f 4.5s forwards}
+@keyframes f{0%{opacity:0;transform:translateX(-20px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#bo{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.7);color:#fff;text-align:center;padding:20px}
+#bo h1{font-size:16vmin;margin:0;background:linear-gradient(#ffe08a,#ff6a1a);-webkit-background-clip:text;color:transparent;animation:p .6s infinite alternate}
+@keyframes p{to{transform:scale(1.08)}}
+#re{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));background:#0008;color:#fff;border:1px solid #fff4;border-radius:20px;padding:6px 12px;display:none;font-size:13px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="feed"></div>
+<div id="ttl"><small>Happy Birthday</small><b>Nandani</b><i id="from"></i></div>
+<button id="re">↻ Replay</button>
+<div id="bo"><h1>BOOYAH!</h1><p style="font-size:4.5vmin">Winner Winner! Nandani = MVP of my squad 🏆<br>Happy Birthday!</p></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+
+const FROM='Priyanshu'; // <- apna naam yahan badlo
+document.getElementById('from').textContent='— from '+FROM;
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=THREE.MathUtils.clamp,D2R=Math.PI/180,UP=V(0,1,0);
+const mk=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rnd=mk(7);
+
+/* ---------- words: Happy Birthday in many languages + her name in many scripts + game words ---------- */
+const G=[['Happy Birthday'],['जन्मदिन मुबारक हो'],['हैप्पी बर्थडे'],['سالگرہ مبارک','u',1],['শুভ জন্মদিন'],['वाढदिवसाच्या शुभेच्छा'],['जन्मदिनको शुभकामना'],['பிறந்தநாள் வாழ்த்துக்கள்'],['పుట్టినరోజు శుభాకాంక్షలు'],['જન્મદિવસ મુબારક'],['ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು'],['ജന്മദിനാശംസകൾ'],['ਜਨਮ ਦਿਨ ਮੁਬਾਰਕ'],['ଜନ୍ମଦିନର ଶୁଭେଚ୍ଛା'],['සුභ උපන්දිනයක්'],['जन्मदिनस्य शुभाशयाः'],['عيد ميلاد سعيد','',1],['تولدت مبارک','',1],['زېږديه مبارک','',1],['יום הולדת שמח','',1],['Doğum günün kutlu olsun'],['Feliz cumpleaños'],['Joyeux anniversaire'],['Alles Gute zum Geburtstag'],['Buon compleanno'],['Feliz aniversário'],['Gefeliciteerd'],['С днём рождения'],['З днем народження'],['Wszystkiego najlepszego'],['Všechno nejlepší'],['Χρόνια πολλά'],['お誕生日おめでとう'],['생일 축하해요'],['生日快乐'],['生日快樂'],['สุขสันต์วันเกิด'],['Chúc mừng sinh nhật'],['Selamat ulang tahun'],['Selamat hari lahir'],['Maligayang kaarawan'],['Heri ya siku ya kuzaliwa'],['Usuku lokuzalwa oluhle'],['Geluk met jou verjaarsdag'],['Grattis på födelsedagen'],['Gratulerer med dagen'],['Tillykke med fødselsdagen'],['Hyvää syntymäpäivää'],['Boldog születésnapot'],['La mulți ani'],['Честит рожден ден'],['Срећан рођендан'],['Sretan rođendan'],['Շնորհավոր ծնունդ'],['გილოცავ დაბადების დღეს'],['መልካም ልደት'],['រីករាយថ្ងៃកំណើត'],['ສຸກສັນວັນເກີດ'],['ပျော်ရွှင်ဖွယ်မွေးနေ့ပါ'],['Lá breithe shona duit'],['Pen-blwydd hapus'],['Til hamingju með afmælið'],['Per molts anys'],['Feliĉan naskiĝtagon'],['Hauʻoli lā hānau'],['Rā whānau koa'],['Bòn anivèsè'],['Barka da ranar haihuwa'],['Туған күніңмен'],["Tug'ilgan kuningiz bilan"],['Төрсөн өдрийн мэнд']];
+const NM=[['Nandani'],['नंदनी'],['नन्दिनी'],['نندنی','u',1],['নন্দিনী'],['நந்தினி'],['నందిని'],['નંદિની'],['ನಂದಿನಿ'],['നന്ദിനി'],['ਨੰਦਨੀ'],['ନନ୍ଦିନୀ'],['ناندني','',1],['ナンダニ'],['난다니'],['南达妮'],['Нандани'],['Νάντανι'],['นันดานี'],['נאנדאני','',1],['Happy Birthday Nandani']];
+const GM=[['Booyah!'],['Squad Goals'],['Survivor'],['Booyah! Nandani']];
+const POOL=[...G,...NM,...NM,...GM];
+
+const F='"Cormorant Garamond","Noto Serif Devanagari","Noto Sans Bengali","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Gujarati","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Gurmukhi","Noto Sans Oriya","Noto Naskh Arabic","Nirmala UI","Noto Sans","Segoe UI","Yu Gothic","Malgun Gothic","Microsoft YaHei","Leelawadee UI",serif',U='"Noto Nastaliq Urdu",'+F;
+const all=POOL.map(p=>p[0]).join('');
+await Promise.race([Promise.all(['Cormorant Garamond','Noto Serif Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Gujarati','Noto Sans Kannada','Noto Sans Malayalam','Noto Sans Gurmukhi','Noto Sans Oriya','Noto Naskh Arabic','Noto Nastaliq Urdu'].map(f=>document.fonts.load('600 40px "'+f+'"',all).catch(()=>0))),new Promise(r=>setTimeout(r,5000))]);
+
+/* ---------- text atlas ---------- */
+const CELL=128,PAD=14,AW=2048;
+const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+const meas=POOL.map(([t,f,rtl])=>{let s=76,m;for(let i=0;i<5;i++){cx.font=`600 ${s}px ${f==='u'?U:F}`;cx.direction=rtl?'rtl':'ltr';m=cx.measureText(t);const ink=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;if(ink<=CELL-24)break;s*=(CELL-24)/ink}return{t,f,rtl,s,w:Math.ceil(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)+PAD*2}});
+let px=0,py=0;for(const e of meas){if(px+e.w>AW){px=0;py+=CELL}e.x=px;e.y=py;px+=e.w}
+const AH=THREE.MathUtils.ceilPowerOfTwo(py+CELL);cv.width=AW;cv.height=AH;cx.fillStyle='#fff';cx.textBaseline='alphabetic';cx.textAlign='left';
+const ents=meas.map(e=>{cx.font=`600 ${e.s}px ${e.f==='u'?U:F}`;cx.direction=e.rtl?'rtl':'ltr';const m=cx.measureText(e.t);
+cx.fillText(e.t,e.x+PAD+m.actualBoundingBoxLeft,e.y+CELL/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+return{aspect:e.w/CELL,uv:[e.x/AW,1-(e.y+CELL)/AH,(e.x+e.w)/AW,1-e.y/AH]}});
+const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
+
+/* ---------- invisible guides: stem, leaves, sepals, petals, spiral centre ---------- */
+const lc=(st,t)=>{t=cl(t,0,1);for(let i=1;i<st.length;i++)if(t<=st[i][0]){const[a,c0]=st[i-1],[b,c1]=st[i];return new THREE.Color(c0).lerp(new THREE.Color(c1),(t-a)/(b-a))}return new THREE.Color(st[st.length-1][1])};
+const PAL={petal:[[0,'#2a0a3d'],[.25,'#7b1456'],[.5,'#d6246e'],[.72,'#ff6a3d'],[.9,'#ffb347'],[1,'#ffe2a8']],inner:[[0,'#3a0b4a'],[.5,'#b3135f'],[1,'#ff7a59']],centre:[[0,'#fff1b8'],[.5,'#ffc247'],[1,'#ff5a36']],stem:[[0,'#0a3a2a'],[.5,'#17803f'],[1,'#7be495']],leaf:[[0,'#0f4a2c'],[.5,'#2f9a55'],[1,'#b5ecb0']],sepal:[[0,'#164a31'],[1,'#86c196']]};
+const small=Math.min(innerWidth,innerHeight)<700,DEN=small?.62:1;
+const P0=V(0,0,0),P1=V(.75,2.2,-.4),P2=V(-.6,4.25,.4),P3=V(.05,6,.12),curve=new THREE.CubicBezierCurve3(P0,P1,P2,P3);
+let bag=[];const pick=m=>{if(bag.length<24){const b=ents.slice();for(let i=b.length-1;i>0;i--){const j=rnd()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}bag.push(...b)}for(let i=0;i<24;i++)if(bag[i].aspect<=m)return bag.splice(i,1)[0];return null};
+const out=[];
+function add(S,v0,ua,ub,h,ph,deco){const uc=(ua+ub)/2,e=.01;
+ const ps=[0,1].map(po=>{const Pa=S(ua,v0,po),Pb=S(ub,v0,po),P=S(uc,v0,po),T=Pb.clone().sub(Pa).normalize(),dv=S(uc,v0+e,po).sub(S(uc,v0-e,po)),N=T.clone().cross(dv);if(N.lengthSq()<1e-12)N.set(0,1,0);N.normalize();return{P,T,N,len:Pa.distanceTo(Pb)}});
+ if(!isFinite(ps[1].T.x)||!isFinite(ps[0].T.x))return;const w={ps,h,ph,uc};deco(w);out.push(w)}
+function row(S,v0,u0,u1,hf,deco){let L=0,pv=S(u0,v0,1);for(let i=1;i<=24;i++){const q=S(u0+(u1-u0)*i/24,v0,1);L+=q.distanceTo(pv);pv=q}
+ let u=u0+rnd()*.03;while(u<u1){const h=hf(u);if(h<.012){u+=.02;continue}
+ const ph=pick(L*(1-(u-u0)/(u1-u0))/h);if(!ph)break;const len=ph.aspect*h;let ub=u,d=0,pr=S(u,v0,1);
+ while(d<len&&ub<u1){ub+=.004;const q=S(ub,v0,1);d+=q.distanceTo(pr);pr=q}
+ if(d<len*.9)break;add(S,v0,u,ub,h,ph,deco);u=ub+.005}}
+function guide(P){const N=40,er=V(Math.cos(P.th),0,Math.sin(P.th)),tg=V(-Math.sin(P.th),0,Math.cos(P.th));
+ const c=[0,1].map(po=>{const ph=P.phi[po]*D2R,bd=P.bend[po]*D2R,a=[];let r=0,y=0;for(let k=0;k<=N;k++){const q=ph+bd*Math.pow(k/N,1.5);a.push([r,y,q]);r+=Math.sin(q)*P.L/N;y+=Math.cos(q)*P.L/N}return a});
+ return(u,v,po)=>{const f=cl(u,0,1)*N,k=Math.min(N-1,f|0),q=f-k,A=c[po][k],B=c[po][k+1];
+ const rho=P.r0+A[0]+(B[0]-A[0])*q,y=A[1]+(B[1]-A[1])*q,a=A[2]+(B[2]-A[2])*q,w=P.W*P.shape(u);
+ const nin=er.clone().multiplyScalar(-Math.cos(a)).addScaledVector(UP,Math.sin(a));
+ return P.base.clone().addScaledVector(er,rho).addScaledVector(UP,y+P.lift).addScaledVector(tg,v*w).addScaledVector(nin,P.cup[po]*w*v*v*(.4+.6*u))}}
+const petalShape=u=>Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*Math.pow(cl(u,0,1),1.3)-1),2.4)));
+const leafShape=u=>Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(cl(u,0,1),.62))),.85);
+function drawPetal(P,comp,pal,k,dBase,openD,tone0=.06){const S=guide(P),hinge=S(0,0,1),K=Math.round(cl(2*P.W/(.078/Math.sqrt(DEN)),5,30));
+ for(let j=0;j<K;j++){const v0=-1+(j+.5)*2/K;if(Math.abs(v0)>.98)continue;
+  row(S,v0,.04,.99,u=>Math.min(.14,Math.max(.012,2*P.W*P.shape(u)/K*1.4)),w=>{const u=w.uc,c=lc(pal,tone0+u*.78+Math.abs(v0)*.08+(rnd()-.5)*.12).multiplyScalar(.55+.45*cl(u/.55,0,1));
+   Object.assign(w,{comp,color:c,hinge,delay:cl(dBase+u*.06+rnd()*.04,0,1),open:openD,sway:1})})}}
+// stem
+{const SEG=[{n:8,r:1,tw:1.7,c:1},{n:6,r:.7,tw:-1.25,c:.6}];
+ const sr=t=>.07+.04*Math.pow(1-t,1.4)+.06*Math.pow(1-cl(t/.05,0,1),2);
+ for(const L of SEG)for(let s=0;s<L.n;s++){const a0=s/L.n*Math.PI*2;
+  const S=(t,a,po)=>{t=cl(t,0,1);const Tn=curve.getTangent(t),n=Tn.clone().cross(V(0,0,1)).normalize(),b=Tn.clone().cross(n),an=a+L.tw*Math.PI*2*t,r=sr(t)*L.r;return curve.getPoint(t).addScaledVector(n,Math.cos(an)*r).addScaledVector(b,Math.sin(an)*r)};
+  row(S,a0,.004,.995,()=>.1,w=>{const c=lc(PAL.stem,w.uc+(rnd()-.5)*.18).multiplyScalar(L.c);Object.assign(w,{comp:0,color:c,delay:w.uc,hinge:w.ps[1].P.clone(),sway:cl(w.ps[1].P.y/6,0,1.3)})})}}
+// leaves
+[{t:.24,az:205,L:2.3,W:.62},{t:.43,az:28,L:2,W:.55},{t:.62,az:118,L:1.45,W:.42}].forEach((lf,li)=>{
+ const base=curve.getPoint(lf.t);const th=lf.az*D2R;
+ const P={th,r0:.09,L:lf.L,W:lf.W,lift:0,phi:[8,74],bend:[0,42],cup:[.35,.55],shape:leafShape,base};
+ const S=guide(P),hinge=S(0,0,1),K=Math.round(cl(2*lf.W/(.07/Math.sqrt(DEN)),6,26));
+ for(let j=0;j<K;j++){const v0=-1+(j+.5)*2/K;if(Math.abs(v0)>.98)continue;
+  row(S,v0,.03,.97,u=>Math.min(.12,Math.max(.012,2*lf.W*leafShape(u)/K*1.4)),w=>{const c=lc(PAL.leaf,.38+.5*Math.abs(v0)+(rnd()-.5)*.1);
+   Object.assign(w,{comp:1,color:c,hinge,delay:cl(li*.14+w.uc*.5+rnd()*.08,0,1),open:li*.1,sway:cl(hinge.y/6,0,1.3)})})}});
+// sepals + 72 -> 60 petals (golden angle)
+for(let i=0;i<5;i++)drawPetal({th:i/5*Math.PI*2+.3,r0:.34,L:1.05+rnd()*.2,W:.3,lift:-.12,shape:leafShape,phi:[12,118],bend:[-14,26],cup:[.6,.3],base:P3},3,PAL.sepal,.5,.16+rnd()*.06,rnd()*.04,.2);
+const NP=60,GA=137.50776*D2R;
+for(let i=0;i<NP;i++){const k=i/(NP-1),j=()=>rnd()-.5;
+ drawPetal({th:i*GA+j()*.15,r0:.26+.34*k,L:(.5+1.9*Math.pow(k,.75))*(.92+rnd()*.16),W:(.34+.98*Math.pow(k,.62))*(.9+rnd()*.2),lift:.16*(1-k)-.04,shape:petalShape,
+  phi:[3+16*k,5+100*Math.pow(k,1.3)+j()*10],bend:[-(8+58*Math.pow(k,1.2)),-14+52*k+j()*8],cup:[1,.95-.5*k],base:P3},3,k<.3?PAL.inner:PAL.petal,k,(1-k)*.66,cl((1-k)*.72+rnd()*.05,0,1))}
+// spiral centre
+[{R:.27,hg:.16,lift:.08,arms:5,turns:3.6,dir:1},{R:.17,hg:.12,lift:.17,arms:4,turns:2.6,dir:-1}].forEach((d,di)=>{
+ for(let a=0;a<d.arms;a++){const a0=a/d.arms*Math.PI*2+di;
+  const S=(u,aa)=>{const r=d.R*u,an=aa+d.dir*d.turns*Math.PI*2*u;return P3.clone().add(V(r*Math.cos(an),d.lift+d.hg*Math.pow(Math.max(0,1-u*u),.7),r*Math.sin(an)))};
+  row(S,a0,.06,.99,u=>.04*(.55+.45*u),w=>{const t=w.uc,c=lc(PAL.centre,t*.9+(rnd()-.5)*.12);Object.assign(w,{comp:2,color:c,hinge:w.ps[1].P.clone(),delay:cl(.92-t*.14-di*.02+rnd()*.02,0,1),sway:1})})}});
+
+/* ---------- pack to GPU ---------- */
+const n=out.length,A=k=>new Float32Array(n*k),at={iP0:A(3),iP1:A(3),iT0:A(3),iT1:A(3),iN0:A(3),iN1:A(3),iH:A(3),iUV:A(4),iShape:A(2),iFrom:A(4),iColor:A(4),iMeta:A(4)};
+out.forEach((w,i)=>{const[a,b]=w.ps;a.P.toArray(at.iP0,i*3);b.P.toArray(at.iP1,i*3);a.T.toArray(at.iT0,i*3);b.T.toArray(at.iT1,i*3);a.N.toArray(at.iN0,i*3);b.N.toArray(at.iN1,i*3);w.hinge.toArray(at.iH,i*3);
+ at.iUV.set(w.ph.uv,i*4);at.iShape.set([b.len,w.h],i*2);
+ const an=rnd()*Math.PI*2,el=(rnd()-.35)*1.1,rad=1.4+rnd()*2.8;at.iFrom.set([Math.cos(an)*Math.cos(el)*rad,Math.sin(el)*rad,Math.sin(an)*Math.cos(el)*rad,w.delay],i*4);
+ at.iColor.set([w.color.r,w.color.g,w.color.b,rnd()],i*4);at.iMeta.set([w.comp,w.open||0,w.sway||0,0],i*4)});
+const base=new THREE.PlaneGeometry(1,1),geo=new THREE.InstancedBufferGeometry();geo.index=base.index;geo.setAttribute('position',base.getAttribute('position'));geo.setAttribute('uv',base.getAttribute('uv'));
+const sz={iUV:4,iShape:2,iFrom:4,iColor:4,iMeta:4};for(const k in at)geo.setAttribute(k,new THREE.InstancedBufferAttribute(at[k],sz[k]||3));geo.instanceCount=n;
+
+const U={uTime:{value:0},uGrow:{value:0},uAsm:{value:0},uBud:{value:.16},uBloom:{value:0},uLeaf:{value:0},uSway:{value:0},uB0:{value:P0},uB1:{value:P1},uB2:{value:P2},uB3:{value:P3},uHB:{value:P3.clone()},uMap:{value:tex},uAS:{value:new THREE.Vector2(AW,AH)}};
+const VS=`attribute vec3 iP0,iP1,iT0,iT1,iN0,iN1,iH;attribute vec4 iUV,iFrom,iColor,iMeta;attribute vec2 iShape;
+uniform float uTime,uGrow,uAsm,uBud,uBloom,uLeaf,uSway;uniform vec3 uB0,uB1,uB2,uB3,uHB;
+varying vec2 vUv;varying vec4 vRect;varying vec3 vCol,vNeon;varying float vVis,vFly,vElec;
+vec3 bez(float t){float s=1.-t;return s*s*s*uB0+3.*s*s*t*uB1+3.*s*t*t*uB2+t*t*t*uB3;}
+void main(){float comp=iMeta.x,seed=iColor.w,raw,rate,uo;vUv=uv;vRect=iUV;vec2 p=position.xy;float len=iShape.x,h=iShape.y;
+if(comp<.5){raw=(uGrow*1.07-iFrom.w)/.07;rate=1.5;uo=1.;}
+else if(comp<1.5){raw=(uLeaf-iFrom.w*.72)/.28;rate=3.5;uo=smoothstep(0.,1.,clamp((uLeaf-.45-iMeta.y)/.5,0.,1.));}
+else{raw=(uAsm-iFrom.w*.94)/.06;rate=1.8;uo=comp<2.5?1.:smoothstep(0.,1.,clamp((uBloom-iMeta.y)/.26,0.,1.));}
+float local=clamp(raw,0.,1.);vElec=raw<1.?1.:exp(-(raw-1.)*rate);
+vNeon=comp<1.5?vec3(.18,1.,.42):mix(vec3(1.,.5,.05),vec3(1.,.12,.55),seed);
+vec3 d0=iP0-iH,d1=iP1-iH;vec3 tg=iH+normalize(mix(d0,d1,uo)+1e-6)*mix(length(d0),length(d1),uo);
+vec3 T=normalize(mix(iT0,iT1,uo)),N=normalize(mix(iN0,iN1,uo));N=normalize(N-dot(N,T)*T);
+float sc=1.;if(comp>1.5){tg=bez(uGrow)+uBud*(tg-uHB);sc=uBud;}
+float a=iMeta.z*uSway*.03*sin(uTime*.5);mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a));tg.xy=R*tg.xy;T.xy=R*T.xy;N.xy=R*N.xy;
+vec3 B=cross(N,T);len*=sc;h*=sc;vec3 surf=T*(p.x*len)+B*(p.y*h);
+float e=1.-pow(1.-local,3.);vec3 O=tg+iFrom.xyz;if(O.y<.2)O.y=.2+fract(seed*13.);
+vec3 sw=vec3(sin(seed*81.),.4+cos(seed*37.)*.5,cos(seed*53.))*.9;
+vec3 C=mix(O,tg,.45)+sw+cross(normalize(tg-O+1e-5),vec3(0.,1.,0.))*1.1;
+vec3 pos=(1.-e)*(1.-e)*O+2.*(1.-e)*e*C+e*e*tg;
+vec3 cr=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),cu=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+float settle=smoothstep(.55,1.,local);vec3 bill=(cr*p.x*len+cu*p.y*h)*mix(.35,1.,e);vec3 wp=pos+mix(bill,surf,settle);
+vVis=smoothstep(.02,.45,local);vFly=1.-settle;
+vec3 V=normalize(cameraPosition-wp),L=normalize(vec3(.45,.85,.55));float diff=abs(dot(N,L)),rim=pow(1.-abs(dot(N,V)),3.);
+vCol=iColor.rgb*(.45+.9*diff)+vec3(1.,.8,.5)*rim*.14;if(wp.y<0.)vVis=0.;
+gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
+const FS=`uniform sampler2D uMap;uniform vec2 uAS;varying vec2 vUv;varying vec4 vRect;varying vec3 vCol,vNeon;varying float vVis,vFly,vElec;
+void main(){if(vVis<.002)discard;float x=gl_FrontFacing?vUv.x:1.-vUv.x;vec2 uv=vec2(mix(vRect.x,vRect.z,x),mix(vRect.y,vRect.w,vUv.y));
+float a=texture2D(uMap,uv).a;vec2 dx=dFdx(uv*uAS),dy=dFdy(uv*uAS);float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));a*=1.+lod*.28;
+float th=mix(1.,.42,vVis);float cov=smoothstep(th-.14,th+.14,a);if(cov<.3)discard;
+vec3 c=vCol*(1.+.45*vFly)+vec3(1.,.9,.75)*.1*vFly;c=mix(c,vNeon*1.45,vElec*.92);gl_FragColor=vec4(c,cov);}`;
+
+/* ---------- scene ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#070306');
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.05,250);
+const flower=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide,alphaToCoverage:true}));flower.frustumCulled=false;scene.add(flower);
+const mir=new Reflector(new THREE.CircleGeometry(60,48),{textureWidth:small?512:1024,textureHeight:small?512:1024,color:0x4a3a40});mir.rotation.x=-Math.PI/2;scene.add(mir);
+const veil=new THREE.Mesh(new THREE.CircleGeometry(60,48),new THREE.MeshBasicMaterial({color:0x050205,transparent:true,opacity:.7,depthWrite:false}));veil.rotation.x=-Math.PI/2;veil.position.y=.003;scene.add(veil);
+const dp=new Float32Array(900);for(let i=0;i<300;i++){const a=Math.random()*6.28,r=2+Math.random()*16;dp.set([Math.cos(a)*r,Math.random()*12,Math.sin(a)*r],i*3)}
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));const dust=new THREE.Points(dg,new THREE.PointsMaterial({size:.05,color:0xffc890,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(dust);
+const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4});
+const comp=new EffectComposer(renderer,rt);comp.addPass(new RenderPass(scene,camera));comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.4,.6,.86));comp.addPass(new OutputPass());
+const controls=new OrbitControls(camera,renderer.domElement);Object.assign(controls,{enabled:false,enableDamping:true,dampingFactor:.06,autoRotateSpeed:.4,minDistance:2.5,maxDistance:30,maxPolarAngle:Math.PI/2-.04,enablePan:false});
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);comp.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+
+/* ---------- timeline (30 s) ---------- */
+const ease=x=>.5-.5*Math.cos(Math.PI*x),ramp=(t,s,d,e=ease)=>e(cl((t-s)/d,0,1));
+const KEYS=[[0,4.2,32,13,1,1.2],[10,7.2,68,14,1,1.2],[16,9.2,112,19,1,1.2],[23,10.5,162,30,.6,5.6],[27,23,206,6,0,1.4],[30,21,236,5,0,.6]];
+const FEED=[[2,'Nandani joined the squad'],[8,'Survival streak: 1 year 🔥'],[14,'Birthday loot drop incoming 🎁'],[21,'Level +1 unlocked'],[28.5,'BOOYAH! 🏆']];
+const feedEl=document.getElementById('feed'),ttl=document.getElementById('ttl'),re=document.getElementById('re'),bo=document.getElementById('bo');
+const seek=Number(new URLSearchParams(location.search).get('seek'))||0;
+let t0=performance.now()-seek*1000,free=false,shown=0,last=performance.now();const tgt=V(),tmp=V();
+function play(){t0=performance.now();free=false;shown=0;controls.enabled=false;controls.autoRotate=false;ttl.classList.remove('on');re.style.display='none'}
+re.onclick=play;addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')play();if(e.key==='b'||e.key==='B')booyah()});
+function booyah(){bo.style.display='flex';setTimeout(()=>bo.style.display='none',4000)}
+bo.onclick=()=>bo.style.display='none';
+let tap=0;renderer.domElement.addEventListener('pointerup',()=>{const n=performance.now();if(n-tap<350)booyah();tap=n}); // secret: double-tap / press B
+function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=(now-last)/1000;last=now;U.uTime.value+=Math.min(dt,.05);
+ const t=Math.min((now-t0)/1000,30);
+ U.uAsm.value=ramp(t,.4,22,x=>x);U.uBud.value=.16+.84*ramp(t,.4,10);U.uGrow.value=.06+.94*ramp(t,1,13.5);U.uLeaf.value=ramp(t,4.5,8.5);U.uBloom.value=ramp(t,10,13);U.uSway.value=ramp(t,22,4);
+ while(shown<FEED.length&&t>=FEED[shown][0]){const d=document.createElement('div');d.textContent=FEED[shown][1];feedEl.appendChild(d);setTimeout(()=>d.remove(),4600);shown++}
+ if(t>=25.5)ttl.classList.add('on');
+ if(!free){let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],f=ease(cl((t-a[0])/(b[0]-a[0]),0,1)),g=k=>a[k]+(b[k]-a[k])*f;
+  curve.getPoint(U.uGrow.value,tmp);tmp.y+=.3+.5*U.uBud.value;tgt.set(0,g(5),0).lerp(tmp,g(4));
+  const r=g(1)/Math.min(1,camera.aspect*.95),az=g(2)*D2R,el=g(3)*D2R;
+  camera.position.set(tgt.x+r*Math.cos(el)*Math.sin(az),Math.max(.25,tgt.y+r*Math.sin(el)),tgt.z+r*Math.cos(el)*Math.cos(az));camera.lookAt(tgt);
+  if((now-t0)/1000>=30){free=true;controls.target.copy(tgt);controls.enabled=true;controls.autoRotate=true;controls.update();re.style.display='block'}}
+ else controls.update();
+ dust.rotation.y+=dt*.02;comp.render()}
+frame();
+</script></body></html>
