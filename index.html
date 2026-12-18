@@ -19,6 +19,7 @@ canvas{display:block;touch-action:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
+<div id="ld" style="position:fixed;inset:0;display:grid;place-items:center;color:#ffc247;font:600 14px system-ui">Nandani ke liye kuch bun raha hai…</div>
 <div id="feed"></div>
 <div id="ttl"><small>Happy Birthday</small><b>Nandani</b><i id="from"></i></div>
 <button id="re">↻ Replay</button>
@@ -44,17 +45,17 @@ const NM=[['Nandani'],['नंदनी'],['नन्दिनी'],['نندنی
 const GM=[['Booyah!'],['Squad Goals'],['Survivor'],['Booyah! Nandani']];
 const POOL=[...G,...NM,...NM,...GM];
 
-const F='"Cormorant Garamond","Noto Serif Devanagari","Noto Sans Bengali","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Gujarati","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Gurmukhi","Noto Sans Oriya","Noto Naskh Arabic","Nirmala UI","Noto Sans","Segoe UI","Yu Gothic","Malgun Gothic","Microsoft YaHei","Leelawadee UI",serif',U='"Noto Nastaliq Urdu",'+F;
+const F='"Cormorant Garamond","Noto Serif Devanagari","Noto Sans Bengali","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Gujarati","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Gurmukhi","Noto Sans Oriya","Noto Naskh Arabic","Nirmala UI","Noto Sans","Segoe UI","Yu Gothic","Malgun Gothic","Microsoft YaHei","Leelawadee UI",serif',FU='"Noto Nastaliq Urdu",'+F;
 const all=POOL.map(p=>p[0]).join('');
 await Promise.race([Promise.all(['Cormorant Garamond','Noto Serif Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Gujarati','Noto Sans Kannada','Noto Sans Malayalam','Noto Sans Gurmukhi','Noto Sans Oriya','Noto Naskh Arabic','Noto Nastaliq Urdu'].map(f=>document.fonts.load('600 40px "'+f+'"',all).catch(()=>0))),new Promise(r=>setTimeout(r,5000))]);
 
 /* ---------- text atlas ---------- */
 const CELL=128,PAD=14,AW=2048;
 const cv=document.createElement('canvas'),cx=cv.getContext('2d');
-const meas=POOL.map(([t,f,rtl])=>{let s=76,m;for(let i=0;i<5;i++){cx.font=`600 ${s}px ${f==='u'?U:F}`;cx.direction=rtl?'rtl':'ltr';m=cx.measureText(t);const ink=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;if(ink<=CELL-24)break;s*=(CELL-24)/ink}return{t,f,rtl,s,w:Math.ceil(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)+PAD*2}});
+const meas=POOL.map(([t,f,rtl])=>{let s=76,m;for(let i=0;i<5;i++){cx.font=`600 ${s}px ${f==='u'?FU:F}`;cx.direction=rtl?'rtl':'ltr';m=cx.measureText(t);const ink=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;if(ink<=CELL-24)break;s*=(CELL-24)/ink}return{t,f,rtl,s,w:Math.ceil(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)+PAD*2}});
 let px=0,py=0;for(const e of meas){if(px+e.w>AW){px=0;py+=CELL}e.x=px;e.y=py;px+=e.w}
 const AH=THREE.MathUtils.ceilPowerOfTwo(py+CELL);cv.width=AW;cv.height=AH;cx.fillStyle='#fff';cx.textBaseline='alphabetic';cx.textAlign='left';
-const ents=meas.map(e=>{cx.font=`600 ${e.s}px ${e.f==='u'?U:F}`;cx.direction=e.rtl?'rtl':'ltr';const m=cx.measureText(e.t);
+const ents=meas.map(e=>{cx.font=`600 ${e.s}px ${e.f==='u'?FU:F}`;cx.direction=e.rtl?'rtl':'ltr';const m=cx.measureText(e.t);
 cx.fillText(e.t,e.x+PAD+m.actualBoundingBoxLeft,e.y+CELL/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
 return{aspect:e.w/CELL,uv:[e.x/AW,1-(e.y+CELL)/AH,(e.x+e.w)/AW,1-e.y/AH]}});
 const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
@@ -190,6 +191,6 @@ function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=(no
   camera.position.set(tgt.x+r*Math.cos(el)*Math.sin(az),Math.max(.25,tgt.y+r*Math.sin(el)),tgt.z+r*Math.cos(el)*Math.cos(az));camera.lookAt(tgt);
   if((now-t0)/1000>=30){free=true;controls.target.copy(tgt);controls.enabled=true;controls.autoRotate=true;controls.update();re.style.display='block'}}
  else controls.update();
- dust.rotation.y+=dt*.02;comp.render()}
+ dust.rotation.y+=dt*.02;comp.render();document.getElementById('ld')?.remove()}
 frame();
 </script></body></html>
